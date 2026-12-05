@@ -480,16 +480,16 @@ function tick(){const {now,cur,next}=status();
   let mode,diff,w;
   if(REAL.live===true){mode='real';diff=Math.max(0,Date.now()-REAL.since)}
   else if(REAL.live===false){mode='off';const W=windows(now);w=W.find(x=>x.s>now.t&&!(cur&&x.s===cur.s))||next;diff=Math.max(0,w.s-now.t)}
-  else if(cur){mode='sched';w=cur;diff=Math.max(0,now.t-cur.s)}
+  else if(cur){mode='unk';w=cur;diff=Math.max(0,now.t-cur.s)}
   else{mode='off';w=next;diff=Math.max(0,next.s-now.t)}
   const d=Math.floor(diff/864e5);setCd('#cdD',String(d));setCd('#cdH',pad(Math.floor(diff%864e5/36e5)));setCd('#cdM',pad(Math.floor(diff%36e5/6e4)));setCd('#cdS',pad(Math.floor(diff%6e4/1e3)));$('#cdDw').style.display=d?'':'none';
   const key=mode+(w?w.s:'')+REAL.game;if(key===lastKey)return;lastKey=key;
-  const live=mode==='real'||mode==='sched';
-  $('#av').classList.toggle('live',live);$('#avlb').textContent=mode==='real'?'LIVE':mode==='sched'?'LIVE ?':'OFF';
+  const live=mode==='real'||mode==='unk';$('.livecard .cd').style.visibility='';
+  $('#av').classList.toggle('live',live);$('#avlb').textContent=live?'LIVE':'OFF';$('#avlb').style.display='';
   if(mode==='real'){$('#lcK').textContent='En direct sur Twitch';$('#lcT').textContent='Casania est en live !';$('#lcS').textContent=(REAL.game?REAL.game+' · ':'')+'en live depuis'}
-  else if(mode==='sched'){$('#lcK').textContent='C\'est l\'heure du live';$('#lcT').textContent=w.sc.we?'Normalement en PP Valo':'Normalement en live nocturne';$('#lcS').textContent='Selon le planning · depuis'}
+  else if(mode==='unk'){$('#lcK').textContent='En direct sur Twitch';$('#lcT').textContent='Casania est en live !';$('#lcS').textContent=(w.sc.we?'PP Valo':'Live nocturne')+' · en live depuis'}
   else{$('#lcK').textContent=REAL.live===false?'Hors ligne · prochain live':'Prochain live';$('#lcT').textContent=`${w.wd===now.wd?'Ce soir':DAYS[w.wd]} à 21h30`;$('#lcS').textContent=(w.sc.we?'PP Valo':'Live nocturne')+' · dans'}
-  $('#twbtn').classList.toggle('live',mode==='real');$('#twtxt').textContent=mode==='real'?'En live':'Twitch';
+  $('#twbtn').classList.toggle('live',live);$('#twtxt').textContent=live?'En live':'Twitch';
   drawWeek()}
 tick();setInterval(tick,1000);
 
